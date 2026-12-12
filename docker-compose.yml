@@ -1,0 +1,47 @@
+name: mvp3-fetal-health
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fetal_health_db
+    environment:
+      POSTGRES_USER: fetal_user
+      POSTGRES_PASSWORD: fetal_pass
+      POSTGRES_DB: fetal_health_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fetal_user -d fetal_health_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    image: mvp3-fetal-health-backend:latest
+    build: .
+    container_name: mvp3-fetal-health-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg2://fetal_user:fetal_pass@db:5432/fetal_health_db
+      MODEL_PATH: /app/model/modelo_saude_fetal.joblib
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: mvp3-fetal-health-frontend:latest
+    build:
+      context: ../mvp3-fetal-health-frontend
+      args:
+        VITE_API_URL: http://localhost:8000/api/fetal-health
+    container_name: mvp3-fetal-health-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
