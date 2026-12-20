@@ -23,7 +23,7 @@ services:
     build: .
     container_name: mvp3-fetal-health-backend
     environment:
-      DATABASE_URL: postgresql+psycopg2://fetal_user:fetal_pass@db:5432/fetal_health_db
+      DATABASE_URL: postgresql+psycopg2://fetal_user:fetal_pass@fetal_health_db:5432/fetal_health_db
       MODEL_PATH: /app/model/modelo_saude_fetal.joblib
     ports:
       - "8000:8000"
